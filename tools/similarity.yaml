@@ -1,0 +1,50 @@
+schema_version: "1.0"
+name: similarity
+description: Compute TF-IDF cosine similarity between two alert text representations and return a score from 0 to 1.
+type: utility
+input_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - left_text
+    - right_text
+  properties:
+    left_text:
+      type: string
+      minLength: 1
+      description: First normalized alert text document used for vectorization.
+    right_text:
+      type: string
+      minLength: 1
+      description: Second normalized alert text document used for vectorization.
+    tokenization:
+      type: string
+      enum:
+        - whitespace
+      default: whitespace
+      description: Tokenization strategy applied before TF-IDF calculation.
+    lowercase:
+      type: boolean
+      default: true
+      description: Convert both texts to lowercase before vectorization.
+    strip_punctuation:
+      type: boolean
+      default: true
+      description: Remove punctuation before tokenization.
+output_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - method
+    - score
+  properties:
+    method:
+      type: string
+      const: tfidf_cosine_similarity
+      description: Similarity algorithm used for scoring.
+    score:
+      type: number
+      minimum: 0
+      maximum: 1
+      description: Cosine similarity score in the closed interval from 0 to 1.
+

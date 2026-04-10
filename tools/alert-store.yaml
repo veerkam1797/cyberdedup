@@ -1,0 +1,157 @@
+schema_version: "1.0"
+name: alert-store
+description: Persist and query normalized alerts and clustered incidents for deduplication workflows.
+type: storage
+operations:
+  append:
+    description: Append a normalized alert record to the store without mutating earlier records.
+    input_schema:
+      type: object
+      additionalProperties: false
+      required:
+        - alert_id
+        - source
+        - timestamp
+        - host
+      properties:
+        alert_id:
+          type: string
+          minLength: 1
+        source:
+          type: string
+          minLength: 1
+        timestamp:
+          type: string
+          format: date-time
+        host:
+          type: string
+          minLength: 1
+        fingerprint:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+        payload:
+          type: object
+          additionalProperties: true
+    output_schema:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - alert_id
+      properties:
+        status:
+          type: string
+          const: appended
+        alert_id:
+          type: string
+          minLength: 1
+
+  lookup_by_id:
+    description: Retrieve one alert record by its unique alert identifier.
+    input_schema:
+      type: object
+      additionalProperties: false
+      required:
+        - alert_id
+      properties:
+        alert_id:
+          type: string
+          minLength: 1
+    output_schema:
+      type: object
+      additionalProperties: false
+      required:
+        - found
+        - record
+      properties:
+        found:
+          type: boolean
+        record:
+          oneOf:
+            - type: object
+              additionalProperties: true
+            - type: "null"
+
+  lookup_by_fingerprint:
+    description: Retrieve all alert records that share a given SHA-256 fingerprint.
+    input_schema:
+      type: object
+      additionalProperties: false
+      required:
+        - fingerprint
+      properties:
+        fingerprint:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+    output_schema:
+      type: object
+      additionalProperties: false
+      required:
+        - count
+        - records
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        records:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+
+  query_by_host_window:
+    description: Query alert records for one host within an inclusive UTC time window.
+    input_schema:
+      type: object
+      additionalProperties: false
+      required:
+        - host
+        - start_time
+        - end_time
+      properties:
+        host:
+          type: string
+          minLength: 1
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+    output_schema:
+      type: object
+      additionalProperties: false
+      required:
+        - count
+        - records
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        records:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+
+  list_incidents:
+    description: Return the incident collection currently stored by the system.
+    input_schema:
+      type: object
+      additionalProperties: false
+      properties: {}
+    output_schema:
+      type: object
+      additionalProperties: false
+      required:
+        - count
+        - incidents
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        incidents:
+          type: array
+          items:
+            type: object
+            additionalProperties: true

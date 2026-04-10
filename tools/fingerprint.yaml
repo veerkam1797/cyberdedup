@@ -1,0 +1,61 @@
+schema_version: "1.0"
+name: fingerprint
+description: Generate a deterministic SHA-256 fingerprint for a normalized alert record.
+type: utility
+input_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - source
+    - severity
+    - category
+    - title
+    - host
+  properties:
+    source:
+      type: string
+      minLength: 1
+      description: Alert source platform or product name.
+    severity:
+      type: string
+      minLength: 1
+      enum:
+        - informational
+        - low
+        - medium
+        - high
+        - critical
+      description: Normalized alert severity.
+    category:
+      type: string
+      minLength: 1
+      description: Alert category or detection family.
+    title:
+      type: string
+      minLength: 1
+      description: Human-readable alert title.
+    host:
+      type: string
+      minLength: 1
+      description: Normalized endpoint hostname.
+output_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - algorithm
+    - canonical_input
+    - fingerprint
+  properties:
+    algorithm:
+      type: string
+      const: sha256
+      description: Hashing algorithm used to produce the fingerprint.
+    canonical_input:
+      type: string
+      minLength: 1
+      description: Lowercased pipe-delimited string built from source, severity, category, title, and host.
+    fingerprint:
+      type: string
+      pattern: "^[a-f0-9]{64}$"
+      description: Hex-encoded SHA-256 digest of the canonical input.
+
